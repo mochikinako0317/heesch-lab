@@ -45,3 +45,14 @@ research-portfolio T-0003。目的: Heesch 数の高い非タイラーはどん�
 - New measure g1 (carve.surround_gap): least gap of a periodic packing (m <= 8) that contains a tile with a valid hole-free 1-corona of
   packing tiles. First 4 shapes: the n = 9 Hc = 2 shape g1 = 1/3 (m 6); Hc = 1 shapes None, None, 2. Control: Hc = 0 must give None.
   Pilot on n = 9, 10 (40 Hc 1 + 10 Hc 0 + all Hc >= 2) running (surround_run.py).
+
+## 2026-12-13 prereg 2 + 3 evaluated (see PREREG.md); corona-size confound (exploratory)
+- Prereg 2: H3a/H3b/H3c all supported (H3c p 4e-17, Hc>=2 mean g 0.41 vs 0.81). Prereg 3: control ok, H4a p 6e-33,
+  49/49 Hc>=2 have finite g1 vs 33% of Hc=1; AUC g1 0.977 vs g 0.826; g, tau not significant once g1 is in.
+- Competing explanation (not preregistered): c1 = fewest tiles in a hole-free 1-corona (py/corona_size.py, heesch.py got an optional
+  minimize_level hook; all 349 proven minimal). Hc>=2 has c1 4-6 only (11/31/7); Hc=1 spreads 4-9. Among Hc=1, finite-g1 share falls with c1
+  (0.80, 0.65, 0.36, 0.08, 0.05, 0.00 for c1 = 4..9), so c1 is a real confound of "finite". But:
+  - logit [Hc>=2] ~ rank(g1) + c1 + n: rank(g1) p 1.9e-8, c1 p 0.2.
+  - within c1 strata: AUC 0.873 (c1 4, 11 vs 5, p .011), 0.925 (c1 5, p 5e-12), 0.987 (c1 6, p 5e-7).
+  - within finite g1 only (49 vs 99): median g1 0.375 vs 1.375, AUC 0.93, p 8e-18. So the value matters, not just existence.
+- Next: depth-2 carving (carve.surround_gap depth=2): are the 2-corona witnesses themselves pieces of periodic packings? Testing n = 10 Hc 2.

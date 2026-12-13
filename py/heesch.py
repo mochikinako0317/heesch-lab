@@ -163,6 +163,8 @@ class Corona:
                         if y is not None:
                             lits.append(y)
                     m.AddBoolOr(lits)
+        if getattr(self, "minimize_level", None):  # optional: fewest tiles at that level (exploratory corona-size use)
+            m.Minimize(sum(x for (T, i), x in X.items() if i == self.minimize_level))
         s = cp_model.CpSolver()
         s.parameters.num_workers = 1
         t0 = time.time()

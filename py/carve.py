@@ -160,7 +160,7 @@ if __name__ == "__main__":
     print("DONE", n)
 
 
-def surround_packings(ors, n, m, a, b, c, cap=5, time_limit=20.0):
+def surround_packings(ors, n, m, a, b, c, cap=5, time_limit=20.0, depth=1):
     """Packings of m copies on the torus in which the tile at (orientation 0, 0, 0) is present and every halo cell of
     it is covered. Hole-freeness of the 1-corona is checked afterwards with restricted_level."""
     from poly import halo
@@ -193,6 +193,13 @@ def surround_packings(ors, n, m, a, b, c, cap=5, time_limit=20.0):
     md.Add(v0 == 1)
     for z in hz:
         md.AddBoolOr(cov[z])
+    if depth >= 2:  # every tile meeting the centre's halo must have its own halo covered too
+        for v, (oi, tx, ty) in vs:
+            cs = {red(x + tx, y + ty, a, b, c) for x, y in ors[oi]}
+            if v is v0 or not (cs & hz):
+                continue
+            for z in {red(x + tx, y + ty, a, b, c) for x, y in halo(ors[oi])}:
+                md.AddBoolOr(cov[z] + [v.Not()])
     s = cp_model.CpSolver()
     s.parameters.num_workers = 1
     s.parameters.enumerate_all_solutions = True
@@ -202,7 +209,7 @@ def surround_packings(ors, n, m, a, b, c, cap=5, time_limit=20.0):
     return cb.sols if cb.sols else (None if st == cp_model.UNKNOWN else [])
 
 
-def surround_gap(shape, mmax=8, gmax=2.0):
+def surround_gap(shape, mmax=8, gmax=2.0, depth=1):
     """g1 = least h/m (m <= mmax) of a periodic packing containing a tile with a valid hole-free 1-corona made of
     packing tiles. Returns g1 (None if not found up to gmax) and whether any lattice below it timed out."""
     n = len(shape)
@@ -210,14 +217,14 @@ def surround_gap(shape, mmax=8, gmax=2.0):
     unknown = False
     for g, m, h in sorted({(h / m, m, h) for m in range(1, mmax + 1) for h in range(1, int(gmax * m) + 1)}):
         for a, b, c in lattices(m * n + h):
-            sols = surround_packings(ors, n, m, a, b, c)
+            sols = surround_packings(ors, n, m, a, b, c, depth=depth)
             if sols is None:
                 unknown = True
                 continue
             cidx = None
             for sol in sols:
                 cidx = sol.index((0, 0, 0))
-                sh, allowed = lift(ors, sol, a, b, c, cidx, 3 * (n + 1))
-                if restricted_level(sh, allowed, 1)[0] >= 1:
+                sh, allowed = lift(ors, sol, a, b, c, cidx, (depth + 2) * (n + 1))
+                if restricted_level(sh, allowed, depth)[0] >= depth:
                     return {"g1": g, "m": m, "h": h, "lattice": (a, b, c), "unknown": unknown}
     return {"g1": None, "unknown": unknown}
