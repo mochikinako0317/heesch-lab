@@ -39,8 +39,11 @@ def evaluate(rows):
     o["H3c_MW_p"] = float(stats.mannwhitneyu(g[2], g[1], alternative="less").pvalue)
     X = np.array([[r["g"], r["perim"], r["tau"], r["n"]] for r in rows], float)
     y = np.array([1.0 if r["hc"] >= 1 else 0.0 for r in rows])
+    terms = ["const", "g", "perim", "tau", "n"]
+    if len({r["n"] for r in rows}) == 1:  # per-n runs: n is constant
+        X, terms = X[:, :3], terms[:4]
     b, se, p = logit(X, y)
-    o["H3b_logit"] = {"terms": ["const", "g", "perim", "tau", "n"], "beta": b.tolist(), "se": se.tolist(), "p": p.tolist()}
+    o["H3b_logit"] = {"terms": terms, "beta": b.tolist(), "se": se.tolist(), "p": p.tolist()}
     o["verdict"] = {"H3a": o["H3a_MW_p"] < 0.01 and o["H3a_median_hc1plus_vs_hc0"][0] <= o["H3a_median_hc1plus_vs_hc0"][1],
                     "H3b": b[1] < 0 and p[1] < 0.01, "H3c": o["H3c_MW_p"] < 0.01}
     return o
@@ -50,5 +53,5 @@ if __name__ == "__main__":
     rows = load([11, 12])
     res = {"main": evaluate(rows), "sensitivity_drop_unknown": evaluate([r for r in rows if not r["unknown"]])}
     res["per_n"] = {n: evaluate([r for r in rows if r["n"] == n]) for n in (11, 12)}
-    json.dump(res, open(os.path.join(ROOT, "results/pack/prereg2_eval.json"), "w"), indent=1)
-    print(json.dumps(res, indent=1))
+    json.dump(res, open(os.path.join(ROOT, "results/pack/prereg2_eval.json"), "w"), indent=1, default=lambda x: x.item())
+    print(json.dumps(res, indent=1, default=lambda x: x.item()))

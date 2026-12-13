@@ -58,5 +58,5 @@ def evaluate(rows):
 if __name__ == "__main__":
     rows = load()
     res = {"main": evaluate(rows), "drop_unknown": evaluate([r for r in rows if not r["unknown"]])}
-    json.dump(res, open(os.path.join(ROOT, "results/carve/prereg3_eval.json"), "w"), indent=1, default=float)
-    print(json.dumps(res, indent=1, default=float))
+    json.dump(res, open(os.path.join(ROOT, "results/carve/prereg3_eval.json"), "w"), indent=1, default=lambda x: x.item())
+    print(json.dumps(res, indent=1, default=lambda x: x.item()))
