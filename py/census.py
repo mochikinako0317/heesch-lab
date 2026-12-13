@@ -16,6 +16,7 @@ from heesch import Corona
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KMAX = 5
+LIMIT = float(os.environ.get("HEESCH_LIMIT", "600"))
 
 
 def classify(shape):
@@ -44,7 +45,7 @@ def classify(shape):
                 r = torus_tiles(shape, m)
                 if r:
                     return done(tiles=True, m=m, lattice=r["lattice"], hfree_lb=k - 1)
-        ok, _ = C.solve(k, mode="free")
+        ok, _ = C.solve(k, mode="free", time_limit=LIMIT)
         if ok is None:
             return done(tiles=None, status="timeout_free@%d" % k, hfree_lb=k - 1)
         if not ok:
@@ -54,7 +55,7 @@ def classify(shape):
         return done(tiles=None, status="inconclusive", hfree_lb=KMAX)
     hc, wit = 0, None
     for k in range(1, hfree + 1):
-        ok, w = C.solve(k, mode="hc")
+        ok, w = C.solve(k, mode="hc", time_limit=LIMIT)
         if ok is None:
             return done(tiles=False, hfree=hfree, status="timeout_hc@%d" % k, hc_lb=hc)
         if not ok:
@@ -62,7 +63,7 @@ def classify(shape):
         hc, wit = k, w
     hh, wh = hc, None
     if hc + 1 <= hfree:
-        ok, w = C.solve(hc + 1, mode="hh")
+        ok, w = C.solve(hc + 1, mode="hh", time_limit=LIMIT)
         if ok is None:
             hh = None
         elif ok:
