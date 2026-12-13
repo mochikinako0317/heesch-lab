@@ -1,0 +1,4 @@
+external/
+results/polys/
+__pycache__/
+*.tmp
