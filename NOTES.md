@@ -56,3 +56,15 @@ research-portfolio T-0003。目的: Heesch 数の高い非タイラーはどん�
   - within c1 strata: AUC 0.873 (c1 4, 11 vs 5, p .011), 0.925 (c1 5, p 5e-12), 0.987 (c1 6, p 5e-7).
   - within finite g1 only (49 vs 99): median g1 0.375 vs 1.375, AUC 0.93, p 8e-18. So the value matters, not just existence.
 - Next: depth-2 carving (carve.surround_gap depth=2): are the 2-corona witnesses themselves pieces of periodic packings? Testing n = 10 Hc 2.
+
+## 2026-12-13 flexibility (N1) and witness periodicity (exploratory)
+- Depth-2 carving of the n = 10 Hc 2 shape: in its best packing (g 1/8, m 8, 9x9 torus, 38 packings, all centres) carved level = 1 only.
+  The m <= 12 depth-2 search hit a 15 min timeout; not pursued (too costly).
+- N1 = number of valid hole-free 1-coronas (py/corona_count.py, CP-SAT enumeration, eager no-hole clauses up to 6 cells; first run
+  without them hit the raw cap on holed coronas, giving 10 false zeros; rerun: 2 incomplete (lower bounds), 0 zeros).
+  Hc>=2 median 312 vs Hc=1 median 10, AUC 0.909. logit: g1 alone loglik -46.4, logN1 alone -86.4, both -39.5
+  (rank g1 p 1.7e-7, logN1 p 0.001). Within N1 strata g1 AUC 0.994 (N1 6-39) and 0.950 (N1 >= 40). Within finite g1, N1 AUC 0.851.
+  -> flexibility helps but does not replace g1.
+- Witness periodicity (py/witness_periodic.py): gw(C) = least gap of a periodic packing containing the centre and exactly the
+  1-corona C. First shape (n 11): witness inner corona gw = 1/6, 10 random valid 1-coronas all None. Running on all 49 Hc>=2 shapes
+  with 20 random coronas each, plus "does this corona extend to a 2-corona" for each random one.
