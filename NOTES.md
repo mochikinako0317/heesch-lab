@@ -29,3 +29,9 @@ research-portfolio T-0003。目的: Heesch 数の高い非タイラーはどん�
 - n = 11 の未決 7 個を resolve（5 セル以下の穴を事前に禁止すると、どれも数秒〜1 分で決着）: タイラー 2（1 周期 4 個、もう 1 つは **1 周期 12 個**で free 5 層以上）、非タイラー 5。合わせて **n = 11 は Kaplan の表 1・2 と完全一致**（非タイラー 9474、Hc 5807/3628/39、Hh 2820/6544/109/1）。free = Hh は n = 11 でも全非タイラーで成立。
 - n = 10 の反例（Hc = 2、g = 5/4）は、1 周期 8 個まで調べると **g = 1/8**（9×9 の正方トーラスに 8 個、空き 1）。m ≤ 4 では見えない密な充填だった。事前登録 2 は m ≤ 4 で固定したまま判定し、m ≤ 8 は別に報告する（限界として記録）。
 - n = 9 の Hc = 2（0,0;…;2,0）は 1 周期 8 個まででも g = 1/3（ただし一部の格子で 20 秒打ち切りがあり上界）。n = 9 の Hc = 1 にも g = 1/4 が 21 個あるので、g だけで 2 層目は決まらない、という見方と両立。
+
+## 2026-12-13 n = 12 census done (queue2, HEESCH_LIMIT=120, 4 workers, 7480 s for the resumed part)
+- 58937 free 12-ominoes: 23449 tilers (m: 1 2712, 2 18588, 4 2107, 6 7, 8 35), 35488 non-tilers = Kaplan exactly, 0 inconclusive.
+- Hfree (= Hh) 17409/18038/41 = Kaplan Hh exactly.
+- Hc 28562/6903/10 vs Kaplan 28572/6906/10: 13 shapes with Hc timeouts (12 at level 1, 1 at level 2). Kaplan's counts imply 10 → Hc 0, 3 → Hc 1. Re-solving with resolve.py 12.
+- Wrote py/eval_prereg2.py (H3a/H3b/H3c, censoring rule for g = None at GMAX + 0.25, sensitivity run without timeout-bounded g), before seeing any n = 12 gap data.
