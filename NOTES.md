@@ -35,3 +35,13 @@ research-portfolio T-0003。目的: Heesch 数の高い非タイラーはどん�
 - Hfree (= Hh) 17409/18038/41 = Kaplan Hh exactly.
 - Hc 28562/6903/10 vs Kaplan 28572/6906/10: 13 shapes with Hc timeouts (12 at level 1, 1 at level 2). Kaplan's counts imply 10 → Hc 0, 3 → Hc 1. Re-solving with resolve.py 12.
 - Wrote py/eval_prereg2.py (H3a/H3b/H3c, censoring rule for g = None at GMAX + 0.25, sensitivity run without timeout-bounded g), before seeing any n = 12 gap data.
+
+## 2026-12-13 resolve n = 12, prereg 1, carving
+- resolve.py 12: 13/13 settled (10 Hc 0, 3 Hc 1; slowest 2914 s). n = 12 now matches Kaplan exactly (Hc 28572/6906/10, Hh 17409/18038/41).
+- Prereg 1 (see PREREG.md): H1 main not supported (p 0.072, right direction), sub-test and C1 supported (p < 1e-300), H2 refuted (4/49).
+- Carving (exploratory, py/carve.py): Hp = Heesch level achievable using only tiles of one periodic packing (m <= 4, gap <= 1).
+  Sanity: 3x3 square and L-tetromino tilings give Hp = 3. n = 9 pilot: Hc = 1 shapes 2/40 Hp = 1; the Hc = 2 shape Hp = 0.
+  Caveat found: with m <= 4 every period has a hole and a corona needs ~10 distinct tiles, so almost no tile is surrounded. Not evidence by itself.
+- New measure g1 (carve.surround_gap): least gap of a periodic packing (m <= 8) that contains a tile with a valid hole-free 1-corona of
+  packing tiles. First 4 shapes: the n = 9 Hc = 2 shape g1 = 1/3 (m 6); Hc = 1 shapes None, None, 2. Control: Hc = 0 must give None.
+  Pilot on n = 9, 10 (40 Hc 1 + 10 Hc 0 + all Hc >= 2) running (surround_run.py).
