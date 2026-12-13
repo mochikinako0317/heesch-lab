@@ -9,6 +9,7 @@ import time
 from multiprocessing import Pool
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from summarize import load_census
 from poly import dec
 import pack
 
@@ -26,7 +27,7 @@ if __name__ == "__main__":
     n, per, seed, workers, tag = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]), sys.argv[5]
     if len(sys.argv) > 6:
         pack.MMAX = int(sys.argv[6])
-    rows = [json.loads(l) for l in open(os.path.join(ROOT, "results/census/omino_n%d.jsonl" % n))]
+    rows = load_census(n)
     nt = sorted([r for r in rows if r["tiles"] is False], key=lambda r: r["s"])
     rng = random.Random(seed)
     pick = [r for r in nt if r["hc"] >= 2]

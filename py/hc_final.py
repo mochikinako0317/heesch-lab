@@ -6,6 +6,7 @@ import sys
 from multiprocessing import Pool
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from summarize import load_census
 from poly import dec
 from heesch import Corona
 
@@ -35,7 +36,7 @@ def run(r):
 
 if __name__ == "__main__":
     n = int(sys.argv[1])
-    rows = [json.loads(l) for l in open(os.path.join(ROOT, "results/census/omino_n%d.jsonl" % n))]
+    rows = load_census(n)
     nt = [r for r in rows if r["tiles"] is False]
     with Pool(int(sys.argv[2]) if len(sys.argv) > 2 else 4) as p:
         res = p.map(run, nt, chunksize=16)

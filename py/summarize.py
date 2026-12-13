@@ -13,8 +13,23 @@ KAPLAN_HH = {7: [0, 3, 0, 0], 8: [0, 19, 1, 0], 9: [36, 157, 5, 0], 10: [355, 10
              12: [17409, 18038, 41, 0], 13: [100180, 78048, 219, 1], 14: [485807, 210362, 202, 0]}
 
 
+def load_census(n):
+    """Census rows with re-solved shapes (results/census/resolved_n{n}.jsonl) overriding the first pass."""
+    rows = {}
+    for l in open(os.path.join(ROOT, "results/census/omino_n%d.jsonl" % n)):
+        r = json.loads(l)
+        rows[r["s"]] = r
+    rp = os.path.join(ROOT, "results/census/resolved_n%d.jsonl" % n)
+    if os.path.exists(rp):
+        for l in open(rp):
+            r = json.loads(l)
+            r["resolved"] = True
+            rows[r["s"]] = r
+    return list(rows.values())
+
+
 def summary(n):
-    rows = [json.loads(l) for l in open(os.path.join(ROOT, "results/census/omino_n%d.jsonl" % n))]
+    rows = load_census(n)
     t = sum(1 for r in rows if r["tiles"] is True)
     nt = [r for r in rows if r["tiles"] is False]
     inc = [r for r in rows if r["tiles"] is None]

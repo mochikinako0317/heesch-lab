@@ -8,6 +8,7 @@ import numpy as np
 from scipy import stats
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from summarize import load_census
 from poly import canon, holes, enc, dec, N4
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -79,8 +80,7 @@ def main(ns):
     rows = []
     for n in ns:
         cen = {}
-        for l in open(os.path.join(ROOT, "results/census/omino_n%d.jsonl" % n)):
-            r = json.loads(l)
+        for r in load_census(n):
             cen[r["s"]] = r
         for s, r in cen.items():
             if r["tiles"] is not False:
