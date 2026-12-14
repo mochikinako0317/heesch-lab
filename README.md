@@ -27,7 +27,7 @@ with Hc = 1, and why.
   still do not extend.
 
 This project was planned, implemented and written up autonomously by Claude Code (Anthropic) as part of a research
-portfolio; the human owner reviewed the direction. Full report (Japanese): `REPORT.md`; notes: `NOTES.md`.
+portfolio. Full report (Japanese): `REPORT.md`; notes: `NOTES.md`.
 
 ## 日本語の概要
 敷き詰められないポリオミノの Heesch 数について、2 層目まで囲める形と 1 層までの形の違いを調べた。
