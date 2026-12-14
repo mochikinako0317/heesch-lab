@@ -1,0 +1,38 @@
+{
+ "control_hc0_finite": [],
+ "unknown": 0,
+ "H4": {
+  "hc2": 67,
+  "hc1": 150,
+  "finite_share": [
+   1.0,
+   0.22666666666666666
+  ],
+  "median": [
+   0.5,
+   Infinity
+  ],
+  "MW_p": 5.251320845209288e-34,
+  "AUC": 0.9733333333333334,
+  "pass": true
+ },
+ "H5": {
+  "table": {
+   "EP": 13,
+   "EN": 5,
+   "NP": 214,
+   "NN": 1086,
+   "timeout": 0
+  },
+  "fisher_OR": 13.194392523364487,
+  "H5a_p": 3.29247126661383e-07,
+  "shapes_with_both": 18,
+  "mean_diff": 0.42553606237816755,
+  "H5b_p": 0.000965118408203125,
+  "H5a_pass": true,
+  "H5b_pass": true,
+  "witness_P_share": 0.835820895522388,
+  "random_P_share": 0.17223065250379363,
+  "unknown": 0
+ }
+}

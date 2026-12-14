@@ -68,3 +68,9 @@ research-portfolio T-0003。目的: Heesch 数の高い非タイラーはどん�
 - Witness periodicity (py/witness_periodic.py): gw(C) = least gap of a periodic packing containing the centre and exactly the
   1-corona C. First shape (n 11): witness inner corona gw = 1/6, 10 random valid 1-coronas all None. Running on all 49 Hc>=2 shapes
   with 20 random coronas each, plus "does this corona extend to a 2-corona" for each random one.
+
+## 2026-12-14〜15 n = 13 census and prereg 4
+- census n = 13: 217117 shapes, 5.8 h (4 workers) + resolve (52 rows, 3 h limit). Non-tilers 178448, Hfree 100180/78048/219/1 = Kaplan; Hc>=2 = 67 = Kaplan.
+  3 non-tilers kept Hc timeouts at level 1 (all hfree 1). One settled by complete 1-corona enumeration (38133, none hole-free) -> Hc 0.
+  Two remain unresolved (Hc 0 or 1); excluded from the Hc 0/1 sampling frame (deviation recorded before sampling). 1 shape tiles=None (free >= 5, no torus <= 12).
+- Prereg 4: all passed. H4' AUC 0.973 p 5e-34 (67/67 finite vs 22.7%); H5a OR 13.2 p 3e-7; H5b 18 shapes p 0.001. Weaker than exploratory (OR 38).
