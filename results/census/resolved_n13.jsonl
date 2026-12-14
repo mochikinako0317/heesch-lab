@@ -50,4 +50,4 @@
 {"s": "0,0;0,1;1,1;1,2;2,1;3,1;4,1;5,1;6,1;7,1;8,0;8,1;9,1", "wit_hh": [[[0, -9, 1], 1], [[0, 10, 1], 1], [[1, -2, 3], 1], [[1, 1, 2], 1], [[1, 3, 2], 1], [[1, 5, 2], 1], [[1, 7, 2], 1], [[2, -10, -2], 1], [[5, 6, -9], 1], [[7, 0, -9], 1], [[7, 2, -9], 1], [[7, 4, -9], 1], [[7, 8, -9], 1]], "tiles": false, "hfree": 1, "hc": 0, "hh": 1, "status": "finite", "sec": 5261.268}
 {"s": "0,0;0,1;1,1;1,2;2,1;3,1;4,1;5,1;6,1;7,1;8,1;9,0;9,1", "tiles": false, "hfree": 1, "status": "timeout_hc@1", "hc_lb": 0, "sec": 10802.305}
 {"s": "0,0;0,1;1,1;1,2;2,1;3,1;4,1;5,1;6,1;7,1;8,1;9,1;9,2", "tiles": false, "hfree": 1, "status": "timeout_hc@1", "hc_lb": 0, "sec": 10802.214}
-{"s": "0,0;0,1;1,1;1,2;2,1;3,1;4,1;5,1;6,1;7,1;8,1;9,1;9,2", "tiles": false, "hfree": 1, "hc": 0, "hh": 1, "status": "finite", "method": "corona_count: complete enumeration of 1-coronas (38133), none hole-free"}
+{"s": "0,0;0,1;1,1;1,2;2,1;3,1;4,1;5,1;6,1;7,1;8,1;9,1;9,2", "tiles": false, "hfree": 1, "hc": 0, "hh": 1, "status": "finite", "method": "corona_count: complete enumeration of 1-coronas (38133), none hole-free", "sec": 77.8}
