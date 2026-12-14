@@ -19,7 +19,11 @@ H5 = os.path.join(ROOT, "results/carve/witness_n13_prereg4.jsonl")
 
 def sample():
     nt = sorted([r for r in load_census(13) if r["tiles"] is False], key=lambda r: r["s"])
-    assert all(r.get("hc") is not None for r in nt), "unresolved n = 13 shapes"
+    # deviation (recorded in PREREG.md before sampling): 2 proven non-tilers with hfree = 1 keep an unresolved Hc (0 or 1);
+    # they cannot be Hc >= 2 and are left out of the Hc = 0 / Hc = 1 sampling frame.
+    unres = [r["s"] for r in nt if r.get("hc") is None]
+    assert len(unres) == 2 and all(r["hfree"] == 1 for r in nt if r.get("hc") is None), unres
+    nt = [r for r in nt if r.get("hc") is not None]
     rng = random.Random(13)
     pick = [r for r in nt if r["hc"] >= 2]
     pick += rng.sample([r for r in nt if r["hc"] == 1], 150)
