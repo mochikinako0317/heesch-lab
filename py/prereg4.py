@@ -85,7 +85,7 @@ if __name__ == "__main__":
         run(surround_run.work, sample(), G1, int(sys.argv[2]))
     elif sys.argv[1] == "h5":
         import witness_periodic
-        run(witness_periodic.work, [r for r in load_census(13) if r["tiles"] is False and r["hc"] >= 2], H5,
+        run(witness_periodic.work, [r for r in load_census(13) if r["tiles"] is False and (r.get("hc") or 0) >= 2], H5,
             int(sys.argv[2]))
     else:
         evaluate()
