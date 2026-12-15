@@ -35,6 +35,9 @@ def export(d):
         with Solver(name="cadical195", bootstrap_with=cls) as s:
             while True:
                 rounds += 1
+                if rounds > 2000:  # lazy-cut loop does not converge (the unresolved n=13 shape): skip
+                    st = None
+                    break
                 st = s.solve()
                 if not st:
                     break
@@ -44,6 +47,9 @@ def export(d):
                     break
                 s.add_clause(c)
                 cls.append(c)
+        if st is None:
+            print(i, "skipped (> 2000 rounds)", flush=True)
+            continue
         with open(p, "w") as f:
             f.write("p cnf %d %d\n" % (pool.top, len(cls)))
             for c in cls:

@@ -282,5 +282,6 @@ class Corona(CnfCorona):
 
     def solve(self, k, holes_outer=False, time_limit=600.0, inner_holes=False, mode=None):
         mode = mode or ("hh" if holes_outer else "hc")
-        st, used, _ = self.solve_cnf(k, self.backend, mode, time_limit=time_limit, inner_holes=inner_holes)
+        st, used, _ = self.solve_cnf(k, self.backend, mode, time_limit=time_limit, inner_holes=inner_holes,
+                                     pair_holes=os.environ.get("HEESCH_PH") == "1")
         return st, used

@@ -74,3 +74,11 @@ research-portfolio T-0003。目的: Heesch 数の高い非タイラーはどん�
   3 non-tilers kept Hc timeouts at level 1 (all hfree 1). One settled by complete 1-corona enumeration (38133, none hole-free) -> Hc 0.
   Two remain unresolved (Hc 0 or 1); excluded from the Hc 0/1 sampling frame (deviation recorded before sampling). 1 shape tiles=None (free >= 5, no torus <= 12).
 - Prereg 4: all passed. H4' AUC 0.973 p 5e-34 (67/67 finite vs 22.7%); H5a OR 13.2 p 3e-7; H5b 18 shapes p 0.001. Weaker than exploratory (OR 38).
+
+## 2026-12-15 T-0050 (hex) working notes
+- SAT engines: py/cnf.py (CNF export, same encoding). Incremental python-sat CaDiCaL/Glucose solve the lazy hole-cut loop far faster than CP-SAT (bench: 85/86 vs 66/86 at 300 s). Non-incremental solvers (Kissat, AE-Kissat-MAB, external CaDiCaL) lose because every cut round restarts.
+- Pairwise hole clauses (two copies that enclose a region E → one is absent or E is covered at that level) are sound and resolved the last two n=13 shapes in 2 s (Hc 1 and 0; heesch-sat agrees). n=13 now matches Kaplan completely.
+- Hex census n=6–9 matches Kaplan Tables 3–4 (n=9 after resolving 2 timeouts with pairwise holes).
+- g1 on hexes is almost always finite (24/25 Hc=1 at n=7), so prereg 5 uses the magnitude of g1.
+- Level-2 periodicity: the 20-tile 2-patch of the n=7 Hc=3 hex is in no periodic packing with m <= 8 (witness or random). With mmax = 24 even the P=1 call did not finish in 20 min. Whole-patch periodicity is not usable beyond the first corona at feasible m; left open.
+- depth=2 surround_gap (g2) is too slow (1 shape / 17 min).
