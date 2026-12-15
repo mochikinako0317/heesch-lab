@@ -33,7 +33,7 @@ def work(r):
     t = time.time()
     sh = dec(r["s"])
     g1 = carve.surround_gap(sh, mmax=8, gmax=2.0, depth=1)
-    g = pack.gap(sh, mmax=8, gmax=Fraction(2))
+    g = pack.gap(sh, mmax=4, gmax=Fraction(2))  # deviation: mmax 4 as in preregs 2-3 (see PREREG)
     return {"s": r["s"], "n": len(sh), "hc": r["hc"], "hh": r.get("hh"), "g1": g1.get("g1"), "g1_unknown": g1["unknown"],
             "g": g.get("g"), "g_unknown": g.get("unknown"), "sec": round(time.time() - t, 1)}
 
