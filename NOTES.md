@@ -82,3 +82,5 @@ research-portfolio T-0003。目的: Heesch 数の高い非タイラーはどん�
 - g1 on hexes is almost always finite (24/25 Hc=1 at n=7), so prereg 5 uses the magnitude of g1.
 - Level-2 periodicity: the 20-tile 2-patch of the n=7 Hc=3 hex is in no periodic packing with m <= 8 (witness or random). With mmax = 24 even the P=1 call did not finish in 20 min. Whole-patch periodicity is not usable beyond the first corona at feasible m; left open.
 - depth=2 surround_gap (g2) is too slow (1 shape / 17 min).
+- Prereg 5: all supported (results in docs/PREREG.md). Exploratory: within n = 10 the ladder AUC is 0.681 (p = 0.013); within Hc = 2, Hh = 3 shapes have smaller g1 than Hh = 2 (AUC 0.69, p = 0.004). Both are preregistered as prereg 6 on n = 11.
+- Competing explanation for H5' (explore5.py, conditional logit within the 21 shapes that have both E and not E, 412 coronas): ext ~ P alone gives coefficient 4.1 (p 9e-8); orientations alone −0.86 (p 3e-4); tiles alone −1.47 (p 4e-7). With all three: P 3.47 (p 2e-4), orientations p 0.51, tiles p 0.17. Extendable coronas are smaller and use fewer orientations, but periodic compatibility is not reducible to these.
