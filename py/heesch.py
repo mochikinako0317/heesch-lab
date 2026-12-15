@@ -12,11 +12,21 @@ Tiling is proved separately (tiler.py, periodic tilings on a torus); this module
 import sys
 import time
 from ortools.sat.python import cp_model
-from poly import orientations, halo, holes, N4
+from poly import orientations, halo, holes, N4, GRID
 
 
 SMALL = [((0, 0),), ((0, 0), (1, 0)), ((0, 0), (0, 1)), ((0, 0), (1, 0), (2, 0)), ((0, 0), (0, 1), (0, 2)),
          ((0, 0), (1, 0), (0, 1)), ((0, 0), (1, 0), (1, 1)), ((0, 0), (0, 1), (1, 1)), ((1, 0), (0, 1), (1, 1))]
+if GRID == "hex":  # the patterns above are square-grid shapes; on hexagons use all fixed polyhexes of <= 4 cells
+    def _fixed_hex(k):
+        from poly import enumerate_free, SYMS, norm
+        out = set()
+        for _, shapes in enumerate_free(k, keep_holes=True):
+            for sh in shapes:
+                for f in SYMS:
+                    out.add(norm([f(x, y) for x, y in sh]))
+        return sorted(out, key=len)
+    SMALL = _fixed_hex(4)
 
 
 class Corona:

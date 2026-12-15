@@ -10,9 +10,12 @@ import time
 from multiprocessing import Pool
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import poly
 from poly import load, enc
 from tiler import lattice_tiles, torus_tiles
 from heesch import Corona
+if os.environ.get("HEESCH_ENGINE") == "cnf":
+    from cnf import Corona  # noqa: F811  (same encoding, SAT backend)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KMAX = 5
@@ -89,7 +92,7 @@ def main():
     if len(sys.argv) > 3:
         KMAX = int(sys.argv[3])
     shapes = load(n)
-    outp = os.path.join(ROOT, "results/census/omino_n%d.jsonl" % n)
+    outp = os.path.join(ROOT, "results/census/%s_n%d.jsonl" % (poly.GRID, n))
     os.makedirs(os.path.dirname(outp), exist_ok=True)
     done = set()
     if os.path.exists(outp):

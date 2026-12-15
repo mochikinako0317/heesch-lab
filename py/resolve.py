@@ -9,6 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import heesch
 import census
 import tiler
+import poly
 from poly import enumerate_free
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -46,11 +47,11 @@ def run(s):
 
 if __name__ == "__main__":
     n = int(sys.argv[1])
-    rows = [json.loads(l) for l in open(os.path.join(ROOT, "results/census/omino_n%d.jsonl" % n))]
+    rows = [json.loads(l) for l in open(os.path.join(ROOT, "results/census/%s_n%d.jsonl" % (poly.GRID, n)))]
     todo = [r["s"] for r in rows if r["tiles"] is None or (r["tiles"] is False and r.get("status") != "finite")]
     print("todo", len(todo), flush=True)
     with Pool(int(sys.argv[2]) if len(sys.argv) > 2 else 2) as p, \
-            open(os.path.join(ROOT, "results/census/resolved_n%d.jsonl" % n), "w") as f:
+            open(os.path.join(ROOT, "results/census/resolved_%sn%d.jsonl" % (poly.PREFIX, n)), "w") as f:
         for r in p.imap_unordered(run, todo):
             f.write(json.dumps(r) + "\n")
             f.flush()

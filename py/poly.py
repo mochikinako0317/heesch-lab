@@ -6,10 +6,22 @@ Halo follows Kaplan 2022 for polyominoes: cells outside S that are 8-adjacent to
 import os
 import sys
 
-N4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
-N8 = N4 + ((1, 1), (1, -1), (-1, 1), (-1, -1))
-SYMS = (lambda x, y: (x, y), lambda x, y: (-y, x), lambda x, y: (-x, -y), lambda x, y: (y, -x),
-        lambda x, y: (-x, y), lambda x, y: (y, x), lambda x, y: (x, -y), lambda x, y: (-y, -x))
+GRID = os.environ.get("HEESCH_GRID", "omino")  # "omino" (squares) or "hex" (hexagons, axial coordinates)
+if GRID == "hex":
+    # Axial coordinates (q, r): centre q*(1, 0) + r*(1/2, sqrt(3)/2). Cells sharing a vertex share an edge, so the
+    # adjacency used for connectivity/holes (N4) and the halo (N8) are both the 6 hex neighbours.
+    N4 = ((1, 0), (-1, 0), (0, 1), (0, -1), (1, -1), (-1, 1))
+    N8 = N4
+    _R = [lambda x, y: (x, y)]
+    for _ in range(5):
+        _R.append((lambda f: (lambda x, y: (lambda a, b: (-b, a + b))(*f(x, y))))(_R[-1]))
+    SYMS = tuple(_R) + tuple((lambda f: (lambda x, y: f(y, x)))(f) for f in _R)
+else:
+    N4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
+    N8 = N4 + ((1, 1), (1, -1), (-1, 1), (-1, -1))
+    SYMS = (lambda x, y: (x, y), lambda x, y: (-y, x), lambda x, y: (-x, -y), lambda x, y: (y, -x),
+            lambda x, y: (-x, y), lambda x, y: (y, x), lambda x, y: (x, -y), lambda x, y: (-y, -x))
+PREFIX = "" if GRID == "omino" else GRID + "_"
 
 
 def norm(cells):
@@ -76,11 +88,11 @@ def enumerate_free(nmax, keep_holes=False):
 def load(n):
     """Load cached holeless free n-ominoes (results/polys/n{n}.txt), creating the cache if needed."""
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    p = os.path.join(root, "results/polys/n%d.txt" % n)
+    p = os.path.join(root, "results/polys/%sn%d.txt" % (PREFIX, n))
     if not os.path.exists(p):
         os.makedirs(os.path.dirname(p), exist_ok=True)
         for m, shapes in enumerate_free(n):
-            q = os.path.join(root, "results/polys/n%d.txt" % m)
+            q = os.path.join(root, "results/polys/%sn%d.txt" % (PREFIX, m))
             if not os.path.exists(q):
                 with open(q + ".tmp", "w") as f:
                     for sh in shapes:

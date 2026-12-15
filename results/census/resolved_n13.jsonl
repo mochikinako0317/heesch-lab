@@ -51,3 +51,5 @@
 {"s": "0,0;0,1;1,1;1,2;2,1;3,1;4,1;5,1;6,1;7,1;8,1;9,0;9,1", "tiles": false, "hfree": 1, "status": "timeout_hc@1", "hc_lb": 0, "sec": 10802.305}
 {"s": "0,0;0,1;1,1;1,2;2,1;3,1;4,1;5,1;6,1;7,1;8,1;9,1;9,2", "tiles": false, "hfree": 1, "status": "timeout_hc@1", "hc_lb": 0, "sec": 10802.214}
 {"s": "0,0;0,1;1,1;1,2;2,1;3,1;4,1;5,1;6,1;7,1;8,1;9,1;9,2", "tiles": false, "hfree": 1, "hc": 0, "hh": 1, "status": "finite", "method": "corona_count: complete enumeration of 1-coronas (38133), none hole-free", "sec": 77.8}
+{"s": "0,0;0,1;0,2;0,3;0,4;0,5;0,6;1,0;1,6;1,7;1,8;1,9;2,0", "tiles": false, "hfree": 1, "hc": 1, "hh": 1, "status": "finite", "method": "cnf.py + python-sat CaDiCaL 1.9.5 with pairwise hole clauses: hole-free 1-corona found (SAT); hc <= hfree = 1. Also heesch-sat (Kaplan) Hc=1", "sec": 2.1}
+{"s": "0,0;0,1;1,1;1,2;2,1;3,1;4,1;5,1;6,1;7,1;8,1;9,0;9,1", "tiles": false, "hfree": 1, "hc": 0, "hh": 1, "status": "finite", "method": "cnf.py + python-sat CaDiCaL 1.9.5 with pairwise hole clauses: hc@1 UNSAT in one call; hh = hfree = 1. Also heesch-sat (Kaplan) Hc=0", "sec": 2.7}
