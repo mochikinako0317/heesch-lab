@@ -11,7 +11,7 @@ B=$(cd "$(dirname "$0")/.." && pwd); D=$B/results/hsat/hex_n$n; mkdir -p $D
 one() {
   c=$1; [ -s $c.out ] && return
   while [ $(awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo) -lt 4500 ]; do sleep 20; done
-  ( ulimit -v 3500000; nice -n 10 timeout 14400 $B/external/heesch-sat/bin/sat -isohedral -maxlevel 4 $c -o $c.out.tmp ) \
+  ( ulimit -v 1500000; nice -n 10 timeout 14400 $B/external/heesch-sat/bin/sat -isohedral -maxlevel 4 $c -o $c.out.tmp ) \
     && mv $c.out.tmp $c.out || echo "$c rc=$?" >> $(dirname $c)/failed.txt
 }
 export -f one; export B

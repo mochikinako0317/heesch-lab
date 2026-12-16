@@ -10,7 +10,7 @@ run() {  # $1 input file -> $1.out ; returns rc
 }
 [ -f $D/failed.txt ] || exit 0
 for c in $(awk '{print $1}' $D/failed.txt); do
-  [ -f $c.retried ] && continue
+  [ -f $c.retried ] && continue; [ -s $c.out ] && continue
   split -l 250 -a 3 $c ${c}P_
   for p in ${c}P_???; do
     [ -s $p.out ] && continue
