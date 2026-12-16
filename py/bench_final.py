@@ -13,7 +13,7 @@ from multiprocessing.pool import ThreadPool
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SAT = os.path.expanduser("~/.local/opt/sat")
-OUT = os.path.join(ROOT, "results/bench/final.jsonl")
+OUT = os.path.join(ROOT, os.environ.get("BENCH_OUT", "results/bench/final.jsonl"))
 
 
 def export(d):
@@ -60,6 +60,40 @@ def export(d):
     json.dump(idx, open(os.path.join(d, "index.json"), "w"))
 
 
+def _export_hard_one(job):
+    d, i, inst = job
+    import cnf
+    from poly import dec
+    C = cnf.CnfCorona(dec(inst["s"]))
+    t = time.time()
+    cls, pool = C.build(inst["k"], inst["mode"], pair_holes=True)
+    with open(os.path.join(d, "%03d.cnf" % i), "w") as f:
+        f.write("p cnf %d %d\n" % (pool.top, len(cls)))
+        for c in cls:
+            f.write(" ".join(map(str, c)) + " 0\n")
+    return {**inst, "i": i, "status": inst["expect"], "vars": pool.top, "clauses": len(cls),
+            "build_sec": round(time.time() - t, 1)}
+
+
+def export_hard(d):
+    """Harder set (HEESCH_GRID=hex): every Hc >= 3 polyhex at n = 9, 10; k = Hc (SAT) and Hc + 1 (UNSAT), Hc rules
+    with pairwise hole clauses. Base CNF only: an UNSAT verdict is a proof as is; a SAT model must still be checked for
+    holes (run_one reports it via the 'check' field when the binary prints a model)."""
+    from multiprocessing import Pool
+    from summarize import load_census
+    insts = []
+    for n in (9, 10):
+        for r in load_census(n):
+            if r["tiles"] is False and (r.get("hc") or 0) >= 3:
+                insts.append({"n": n, "s": r["s"], "mode": "hc", "k": r["hc"] + 1, "expect": False})
+                insts.append({"n": n, "s": r["s"], "mode": "hc", "k": r["hc"], "expect": True})
+    os.makedirs(d, exist_ok=True)
+    with Pool(1) as p:  # one worker: a k = 4 CNF needs ~2-3 GB in Python
+        idx = sorted(p.imap_unordered(_export_hard_one, [(d, i, x) for i, x in enumerate(insts)]), key=lambda e: e["i"])
+    json.dump(idx, open(os.path.join(d, "index.json"), "w"))
+    print("exported", len(idx), flush=True)
+
+
 def run_one(job):
     d, e, solver, limit = job
     p = os.path.join(d, "%03d.cnf" % e["i"])
@@ -78,6 +112,8 @@ def run_one(job):
 if __name__ == "__main__":
     if sys.argv[1] == "export":
         export(sys.argv[2])
+    elif sys.argv[1] == "export_hard":
+        export_hard(sys.argv[2])
     else:
         d, workers, limit = sys.argv[2], int(sys.argv[3]), float(sys.argv[4])
         idx = json.load(open(os.path.join(d, "index.json")))
