@@ -1,6 +1,6 @@
 #!/bin/bash
 # Retry pieces that failed in hsat_run.sh.
-# stage 1: whole piece with 4 GB, 3 in parallel (waits for 6 GB free);
+# stage 1: whole piece with 4 GB, 5 in parallel (waits for 6 GB free);
 # stage 2: pieces still failing, shape by shape with 7 GB, serially (waits for 8.5 GB free);
 # shapes that still fail go to crash.txt (re-checked by hsat_confirm.py with our own classifier).
 # usage: py/hsat_retry.sh n
@@ -14,7 +14,7 @@ big() {
     || { rm -f $p.out.tmp; echo $p >> $(dirname $p)/failed2.txt; }
 }
 export -f big; export S
-awk '{print $1}' $D/failed.txt | sort -u | xargs -P 3 -I{} bash -c 'big {}'
+awk '{print $1}' $D/failed.txt | sort -u | xargs -P 5 -I{} bash -c 'big {}'
 [ -f $D/failed2.txt ] || { echo RETRY_DONE n=$n; exit 0; }
 for p in $(sort -u $D/failed2.txt); do
   [ -s $p.out ] && continue; [ -f $p.retried ] && continue
