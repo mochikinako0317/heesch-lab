@@ -20,7 +20,7 @@ KAPLAN = {12: (565943, [431882, 133484, 567, 10, 0]), 13: (3033697, [2565727, 46
 
 def parse(n):
     cnt, cand = collections.Counter(), []
-    for f in sorted(glob.glob(os.path.join(ROOT, "results/hsat/hex_n%d/chunk_????.out" % n))):
+    for f in sorted(glob.glob(os.path.join(ROOT, "results/hsat/hex_n%d/chunk_*.out" % n))):
         L = open(f).read().split("\n")
         for i in range(0, len(L) - 1, 2):
             v = list(map(int, L[i].split()[1:]))
@@ -34,6 +34,12 @@ def parse(n):
                 cnt[r[0]] += 1
                 if r[0] == "!":
                     cand.append((enc(sh), "inconclusive"))
+    crash = os.path.join(ROOT, "results/hsat/hex_n%d/crash.txt" % n)
+    if os.path.exists(crash):  # shapes heesch-sat could not finish in 7 GB: re-check them all ourselves
+        for l in open(crash):
+            v = list(map(int, l.split()[1:]))
+            cand.append((enc(canon([(v[j], v[j + 1]) for j in range(0, len(v), 2)])), "crash"))
+            cnt["crash"] += 1
     return cnt, cand
 
 
@@ -47,7 +53,7 @@ def work(c):
 if __name__ == "__main__":
     n, workers = int(sys.argv[1]), int(sys.argv[2])
     nch = len(glob.glob(os.path.join(ROOT, "results/hsat/hex_n%d/chunk_????" % n)))
-    nout = len(glob.glob(os.path.join(ROOT, "results/hsat/hex_n%d/chunk_????.out" % n)))
+    nout = len(glob.glob(os.path.join(ROOT, "results/hsat/hex_n%d/chunk_*.out" % n)))
     cnt, cand = parse(n)
     nt = sum(v for k, v in cnt.items() if k.startswith("hc"))
     summ = {"n": n, "chunks": nch, "done": nout, "counts": dict(cnt), "nontilers": nt,
