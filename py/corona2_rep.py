@@ -29,7 +29,11 @@ def work(r):
 
 if __name__ == "__main__":
     ns, workers, tag = [int(x) for x in sys.argv[1].split(",")], int(sys.argv[2]), sys.argv[3]
-    rows = [r for n in ns for r in load_census(n) if r["tiles"] is False and (r.get("hc") or 0) >= 3]
+    if os.environ.get("C2_ROWS"):  # explicit candidate files (prereg 7: results/census/hc3_hex_n*.jsonl)
+        rows = [json.loads(l) for f in os.environ["C2_ROWS"].split(",") for l in open(f)]
+        rows = [r for r in rows if r["tiles"] is False and (r.get("hc") or 0) >= 3]
+    else:
+        rows = [r for n in ns for r in load_census(n) if r["tiles"] is False and (r.get("hc") or 0) >= 3]
     outp = os.path.join(ROOT, "results/carve/corona2_rep_%s_%s.jsonl" % (poly.GRID, tag))
     done = {json.loads(l)["s"] for l in open(outp)} if os.path.exists(outp) else set()
     todo = [r for r in rows if r["s"] not in done]

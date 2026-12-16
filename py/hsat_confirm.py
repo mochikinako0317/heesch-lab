@@ -1,0 +1,65 @@
+"""Parse heesch-sat chunk outputs for free n-hexes, compare the Hc/inconclusive counts with Kaplan's table 3, and
+re-check every Hc >= 3 candidate (and every inconclusive shape) with our own census.classify (CNF + pair holes).
+usage: HEESCH_GRID=hex HEESCH_ENGINE=cnf HEESCH_PH=1 hsat_confirm.py n workers
+-> results/hsat/summary_hex_n<n>.json, results/census/hc3_hex_n<n>.jsonl (classify output for the candidates)"""
+import collections
+import glob
+import json
+import os
+import sys
+from multiprocessing import Pool
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import census
+from poly import canon, enc
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+KAPLAN = {12: (565943, [431882, 133484, 567, 10, 0]), 13: (3033697, [2565727, 466159, 1783, 27, 1]),
+          14: (14835067, [13676416, 1156793, 1836, 22, 0])}
+
+
+def parse(n):
+    cnt, cand = collections.Counter(), []
+    for f in sorted(glob.glob(os.path.join(ROOT, "results/hsat/hex_n%d/chunk_????.out" % n))):
+        L = open(f).read().split("\n")
+        for i in range(0, len(L) - 1, 2):
+            v = list(map(int, L[i].split()[1:]))
+            sh = canon([(v[j], v[j + 1]) for j in range(0, len(v), 2)])
+            r = L[i + 1].split()
+            if r[0] == "~":
+                cnt["hc%s" % r[1]] += 1
+                if int(r[1]) >= 3:
+                    cand.append((enc(sh), "hc" + r[1]))
+            else:
+                cnt[r[0]] += 1
+                if r[0] == "!":
+                    cand.append((enc(sh), "inconclusive"))
+    return cnt, cand
+
+
+def work(c):
+    s, why = c
+    r = census.classify_safe(tuple(tuple(map(int, p.split(","))) for p in s.split(";")))
+    r["hsat"] = why
+    return r
+
+
+if __name__ == "__main__":
+    n, workers = int(sys.argv[1]), int(sys.argv[2])
+    nch = len(glob.glob(os.path.join(ROOT, "results/hsat/hex_n%d/chunk_????" % n)))
+    nout = len(glob.glob(os.path.join(ROOT, "results/hsat/hex_n%d/chunk_????.out" % n)))
+    cnt, cand = parse(n)
+    nt = sum(v for k, v in cnt.items() if k.startswith("hc"))
+    summ = {"n": n, "chunks": nch, "done": nout, "counts": dict(cnt), "nontilers": nt,
+            "kaplan": KAPLAN.get(n), "candidates": len(cand)}
+    print(json.dumps(summ), flush=True)
+    json.dump(summ, open(os.path.join(ROOT, "results/hsat/summary_hex_n%d.json" % n), "w"), indent=1)
+    out = os.path.join(ROOT, "results/census/hc3_hex_n%d.jsonl" % n)
+    done = {json.loads(l)["s"] for l in open(out)} if os.path.exists(out) else set()
+    todo = [c for c in cand if c[0] not in done]
+    with Pool(workers) as p, open(out, "a") as f:
+        for r in p.imap_unordered(work, todo):
+            f.write(json.dumps(r) + "\n")
+            f.flush()
+            print(r["hsat"], r.get("tiles"), r.get("hc"), r.get("status"), r["sec"], flush=True)
+    print("DONE", flush=True)
