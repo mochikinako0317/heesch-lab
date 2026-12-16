@@ -18,7 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 def work(r):
     sh = dec(r["s"])
-    pats = witness_k.sample_patches(sh, 2, 20, 1)
+    pats = witness_k.sample_patches(sh, 2, int(os.environ.get("C2_R", "20")), int(os.environ.get("C2_SEED", "1")))
     out = []
     for pt in pats:
         a = local_rep.analyse(dict(r, wit=[[list(T), lv] for T, lv in pt]))

@@ -1,0 +1,28 @@
+{
+ "sample": "C2_R=100 seed 2, hex n=9-11 Hc>=3 (54 shapes)",
+ "patches": 5087,
+ "E3": 16,
+ "notE3": 5071,
+ "mean_rep_E3": 0.462,
+ "mean_rep_notE3": 0.067,
+ "shapes_both": 13,
+ "shapes_pos": 11,
+ "mean_diff": 0.327,
+ "wilcoxon_one_sided_p": 0.00061,
+ "sign_p": 0.0112,
+ "pooled_MW_p": 5.6e-13,
+ "clogit_rep_tiles_l1": {
+  "coef": [
+   2.1455375700218915,
+   -0.2954737426537813,
+   -0.7303378105475729
+  ],
+  "p": [
+   9.60415242161817e-09,
+   0.5970616736503611,
+   0.1864425119570412
+  ]
+ },
+ "tile_matched": "10/13 E3 patches above same-tile-count notE3 mean",
+ "status": "exploratory: H7c criterion applied to a new random sample of already-seen shapes"
+}
