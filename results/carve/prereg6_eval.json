@@ -1,0 +1,57 @@
+{
+ "sizes": {
+  "hi": 38,
+  "two": 150,
+  "hh3": 41,
+  "one": 100,
+  "unresolved": 0
+ },
+ "timeouts_g1": 0,
+ "H6b'": {
+  "p": 2.5691861320523783e-07,
+  "auc": 0.761578947368421,
+  "median_hi": 0.25,
+  "median_two": 0.5,
+  "pass": true
+ },
+ "H6e": {
+  "p": 3.874923381837636e-05,
+  "auc": 0.7006266937669376,
+  "n_hh3": 41,
+  "n_hh2": 144,
+  "pass": true
+ },
+ "H6a'": {
+  "auc": 0.9317553191489362,
+  "p": 1.9736181494643086e-34,
+  "pass": true
+ },
+ "hc4_note": {
+  "g1": 0.25,
+  "rank_among_hc3": 6,
+  "n_hc3": 37
+ },
+ "H7a": {
+  "p": 0.9805943447050292,
+  "mean_hi": 0.0781516290726817,
+  "mean_two": 0.15346269841269844,
+  "pass": false
+ },
+ "H7b": {
+  "rho": -0.14369252509377867,
+  "p_one_sided": 0.03969296230907756,
+  "pass": true
+ },
+ "H7c": {
+  "shapes": 3,
+  "mean_diff": 0.3543720412141465,
+  "verdict": "undecidable (< 6 shapes with both E3 and not E3)"
+ },
+ "H7c_pooled_note": {
+  "E3": 4,
+  "notE3": 756,
+  "mean_rep_E3": 0.5345238095238095,
+  "mean_rep_notE3": 0.07006015369110608,
+  "p_MW_greater": 1.476665555459234e-05
+ }
+}
