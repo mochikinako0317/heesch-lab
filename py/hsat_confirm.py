@@ -18,22 +18,30 @@ KAPLAN = {12: (565943, [431882, 133484, 567, 10, 0]), 13: (3033697, [2565727, 46
           14: (14835067, [13676416, 1156793, 1836, 22, 0])}
 
 
+def records(n):
+    """canonical shape -> heesch-sat result tokens; stage-2 (maxlevel 4) records override stage-1 ones."""
+    rec = {}
+    for pat in ("results/hsat/hex_n%d/chunk_*.out", "results/hsat/hex_n%d/stage2/q_*.out"):
+        for f in sorted(glob.glob(os.path.join(ROOT, pat % n))):
+            L = open(f).read().split("\n")
+            for i in range(0, len(L) - 1, 2):
+                v = list(map(int, L[i].split()[1:]))
+                rec[enc(canon([(v[j], v[j + 1]) for j in range(0, len(v), 2)]))] = L[i + 1].split()
+    return rec
+
+
 def parse(n):
     cnt, cand = collections.Counter(), []
-    for f in sorted(glob.glob(os.path.join(ROOT, "results/hsat/hex_n%d/chunk_*.out" % n))):
-        L = open(f).read().split("\n")
-        for i in range(0, len(L) - 1, 2):
-            v = list(map(int, L[i].split()[1:]))
-            sh = canon([(v[j], v[j + 1]) for j in range(0, len(v), 2)])
-            r = L[i + 1].split()
+    for s, r in records(n).items():
+        if True:
             if r[0] == "~":
                 cnt["hc%s" % r[1]] += 1
                 if int(r[1]) >= 3:
-                    cand.append((enc(sh), "hc" + r[1]))
+                    cand.append((s, "hc" + r[1]))
             else:
                 cnt[r[0]] += 1
                 if r[0] == "!":
-                    cand.append((enc(sh), "inconclusive"))
+                    cand.append((s, "inconclusive"))
     crash = os.path.join(ROOT, "results/hsat/hex_n%d/crash.txt" % n)
     if os.path.exists(crash):  # shapes heesch-sat could not finish in 7 GB: re-check them all ourselves
         for l in open(crash):
