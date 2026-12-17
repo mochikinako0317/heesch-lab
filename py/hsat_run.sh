@@ -20,5 +20,5 @@ one() {
     && mv $c.out.tmp $c.out || { rm -f $c.out.tmp; echo "$c rc=$?" >> $(dirname $c)/failed.txt; }
 }
 export -f one; export B L
-ls $D/chunk_????P_?? | xargs -P $P -I{} bash -c 'one {}'
+find $D -maxdepth 1 -name "chunk_????P_??" | sort | xargs -P $P -I{} bash -c 'one {}' || exit 1
 echo DONE n=$n
