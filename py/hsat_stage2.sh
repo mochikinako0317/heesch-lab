@@ -8,7 +8,7 @@ set -u
 n=$1; P=$2; B=$(cd "$(dirname "$0")/.." && pwd); D=$B/results/hsat/hex_n$n; T=$D/stage2; S=$B/external/heesch-sat/bin/sat
 mkdir -p $T
 if [ ! -f $T/in.txt ]; then
-  cat $D/chunk_*.out | awk 'NR%2==1{s=$0} NR%2==0 && $1=="!"{sub(/^H /,"H? ",s); print s}' > $T/in.txt
+  find $D -maxdepth 1 -name "chunk_*.out" | sort | xargs cat | awk 'NR%2==1{s=$0} NR%2==0 && $1=="!"{sub(/^H /,"H? ",s); print s}' > $T/in.txt
   split -l 50 -a 4 $T/in.txt $T/q_
 fi
 echo "stage2 n=$n shapes $(wc -l < $T/in.txt)"
