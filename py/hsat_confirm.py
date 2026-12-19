@@ -30,9 +30,34 @@ def records(n):
     return rec
 
 
+def stream(n):
+    """(shape-line, result tokens) for every shape, without holding them all: stage-1 results that are not "!" are
+    final; stage-1 "!" shapes are exactly the stage-2 input, so their stage-2 (maxlevel 4) records replace them.
+    Keys are canonical only for stage-2 records (stage-1 "!" lines are skipped, not looked up)."""
+    for pat in ("results/hsat/hex_n%d/chunk_*.out", "results/hsat/hex_n%d/stage2/q_*.out"):
+        st2 = "stage2" in pat
+        for f in sorted(glob.glob(os.path.join(ROOT, pat % n))):
+            L = open(f).read().split("\n")
+            for i in range(0, len(L) - 1, 2):
+                r = L[i + 1].split()
+                if not st2 and r[0] == "!":
+                    continue
+                yield L[i], r
+
+
 def parse(n):
-    cnt, cand = collections.Counter(), []
-    for s, r in records(n).items():
+    cnt, cand, st2 = collections.Counter(), [], {}
+    for line, r in stream(n):
+        cnt["shapes"] += 1
+        if r[0] == "~" and int(r[1]) < 3 or r[0] == "I":
+            cnt["hc%s" % r[1] if r[0] == "~" else "I"] += 1
+            continue
+        v = list(map(int, line.split()[1:]))
+        s = enc(canon([(v[j], v[j + 1]) for j in range(0, len(v), 2)]))
+        if s in st2:  # a stage-2 shape also run shape by shape: keep one record
+            cnt["dup"] += 1
+            continue
+        st2[s] = 1
         if True:
             if r[0] == "~":
                 cnt["hc%s" % r[1]] += 1
