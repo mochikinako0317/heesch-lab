@@ -44,22 +44,37 @@ def main(out, solver, n, s, k, keep=False):
             info[v] = (i, px, py)
     tmp = tempfile.mkdtemp(dir=os.environ.get("CORE_TMP"))
     fcnf, fprf, fcore = (os.path.join(tmp, x) for x in ("f.cnf", "p.drat", "core.cnf"))
+    shuf = os.environ.get("CORE_SHUFFLE")     # seed: rename variables and shuffle clause order (same formula)
+    perm = None
+    if shuf:
+        import random
+        rng = random.Random(int(shuf))
+        perm = list(range(1, nv + 1)); rng.shuffle(perm); perm = [0] + perm      # old var v -> perm[v]
+        cls = [[perm[l] if l > 0 else -perm[-l] for l in c] for c in cls]; rng.shuffle(cls)
     with open(fcnf, "w") as f:
         f.write("p cnf %d %d\n" % (nv, nc))
         for c in cls:
             f.write(" ".join(map(str, c)) + " 0\n")
-    del cls
+    del cls, pool, C
+    import gc; gc.collect()
     if solver == "kissat":
         args = [os.path.join(SAT, "kissat"), fcnf, fprf]
     else:
         args = [os.path.join(SAT, "cadical"), "-q", "--no-binary", fcnf, fprf]
     t = time.time()
-    r = subprocess.run(args, capture_output=True, text=True)
+    try:
+        r = subprocess.run(args, capture_output=True, text=True, timeout=float(os.environ.get("CORE_LIMIT", 3600)))
+    except subprocess.TimeoutExpired:
+        r = subprocess.CompletedProcess(args, None)
     solve = time.time() - t
-    row = {"n": n, "s": s, "k": k, "solver": solver, "vars": nv, "clauses": nc, "build_sec": round(build, 1),
+    row = {"n": n, "s": s, "k": k, "solver": solver, "shuffle": int(shuf) if shuf else None, "vars": nv, "clauses": nc, "build_sec": round(build, 1),
            "solve_sec": round(solve, 2), "rc": r.returncode, "proof_bytes": os.path.getsize(fprf) if os.path.exists(fprf) else 0}
     if r.returncode != 20:
-        print(json.dumps(row)); open(out, "a").write(json.dumps(row) + "\n"); return
+        print(json.dumps(row)); open(out, "a").write(json.dumps(row) + "\n")
+        for f_ in (fcnf, fprf):
+            if os.path.exists(f_):
+                os.remove(f_)
+        return
     t = time.time()
     d = subprocess.run([DT, fcnf, fprf, "-c", fcore, "-t", "20000"], capture_output=True, text=True)
     row["trim_sec"] = round(time.time() - t, 1)
@@ -74,6 +89,11 @@ def main(out, solver, n, s, k, keep=False):
             ncore += 1
             for l in line.split()[:-1]:
                 core_vars.add(abs(int(l)))
+    if perm is not None:
+        inv = [0] * (nv + 1)
+        for v in range(1, nv + 1):
+            inv[perm[v]] = v
+        core_vars = {inv[v] for v in core_vars}
     row["core_clauses"] = ncore
     # placements by level: totals and in core; angular concentration of core placements vs all placements
     lv = {}
