@@ -1,7 +1,7 @@
 """T-0053 figures -> results/core/fig_*.png
 fig_hard.png : Kissat time vs formula size and vs CaDiCaL core size (two panels, shared y)
 fig_map.png  : one instance, level-k core placements: Kissat, CaDiCaL and 2 shuffled Kissat runs
-fig_count.png: Kissat time vs number of hole-free (k-1)-coronas (Ganak), if results/core/count.jsonl exists"""
+fig_count.png: CaDiCaL core size vs number of hole-free 1-, 2-, 3-coronas (Ganak)"""
 import json
 import math
 import os
@@ -67,19 +67,20 @@ def cmap():
 
 
 def count():
-    p = os.path.join(D, "count.jsonl")
-    if not os.path.exists(p):
-        return
-    cnt = {r["s"]: r["count"] for r in load("count.jsonl") if r.get("complete")}
-    rows = [x for x in json.load(open(os.path.join(D, "eval.json")))["rows"] if x["s"] in cnt]
-    fig, ax = plt.subplots(figsize=(4.4, 3.4))
-    for grp, col, name in (((9, 10), BLUE, "n = 9, 10"), ((13, 14), ORANGE, "n = 13, 14")):
-        r = [x for x in rows if x["n"] in grp]
-        ax.scatter([cnt[x["s"]] for x in r], [x["kis_sec"] for x in r], s=22, color=col, edgecolor="white", lw=0.8,
-                   label=name, zorder=3)
-    ax.set_xscale("log"); ax.set_yscale("log")
-    ax.set_xlabel("穴のない (k−1) 層の数（Ganak で厳密）"); ax.set_ylabel("Kissat の解く時間（秒）")
-    ax.legend(frameon=False, loc="lower right")
+    rows = json.load(open(os.path.join(D, "eval.json")))["rows"]
+    fig, ax = plt.subplots(1, 3, figsize=(9.6, 3.4), sharey=True)
+    for a, f, lab, rho in ((ax[0], "count_n1.jsonl", "1 層", 0.59), (ax[1], "count_n2.jsonl", "2 層", 0.72),
+                           (ax[2], "count.jsonl", "3 層", 0.55)):
+        cnt = {r["s"]: r["count"] for r in load(f) if r.get("complete")}
+        for grp, col, name in (((9, 10), BLUE, "n = 9, 10"), ((13, 14), ORANGE, "n = 13, 14")):
+            r = [x for x in rows if x["n"] in grp and x["s"] in cnt]
+            a.scatter([cnt[x["s"]] for x in r], [x["cad_core"] for x in r], s=20, color=col, edgecolor="white",
+                      lw=0.8, label=name, zorder=3)
+        a.set_xscale("log"); a.set_yscale("log")
+        a.set_xlabel(f"穴のない{lab}の数（Ganak）")
+        a.set_title(f"{lab}: 順位相関 {rho:.2f}", fontsize=10, color=INK, loc="left")
+    ax[0].set_ylabel("CaDiCaL のコアの節数")
+    ax[2].legend(frameon=False, loc="lower right")
     fig.tight_layout(); fig.savefig(os.path.join(D, "fig_count.png"), dpi=200); plt.close(fig)
 
 
