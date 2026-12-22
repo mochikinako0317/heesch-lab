@@ -209,7 +209,7 @@ n = 12, 13 だけでは両方を持つ形が 5 個で、規則どおり n = 14 �
 - 何層目の数が最もよく効くかは、k = 4 では 2 層、k = 3 では 1 層と 2 層が同程度で、層の番号か k からの距離かは決まらなかった。
 
 ### 9.4 ベンチマーク族
-`py/bench_pack.py` が 66 形 × 2（k = Hc は SAT、k = Hc + 1 は UNSAT）の 132 問を決定的に生成し、manifest（results/bench/heesch_family.json）に変数数・節数・DIMACS の SHA-256 を記録する（ファイル自体は数 GB になるので置かず、`bench_pack.py write NAME DIR` で再生成してハッシュを照合）。UNSAT 側は 66 問とも DRAT 証明で検証済み、難しさ（Kissat 3〜211 秒）は 2 層の数でおおむね予測できる。SAT 側の確認は results/bench/sat_verify.jsonl。
+`py/bench_pack.py` が 66 形 × 2（k = Hc は SAT、k = Hc + 1 は UNSAT）の 132 問を決定的に生成し、manifest（results/bench/heesch_family.json）に変数数・節数・DIMACS の SHA-256 を記録する（ファイル自体は数 GB になるので置かず、`bench_pack.py write NAME DIR` で再生成してハッシュを照合）。UNSAT 側は 66 問とも DRAT 証明で検証済み、難しさ（Kissat 3〜211 秒）は 2 層の数でおおむね予測できる。SAT 側の 66 問も Kissat がすべて SAT と答えた（中央値 4.8 秒、最大 106 秒、results/bench/sat_verify.jsonl。出力モデルの照合はしていない）。
 
 ### 9.5 分かったこと・分からないこと
 - **新しいこと**: (1) 幾何の UNSAT 証明のコアを平面上の配置へ戻し、場所はソルバ依存・大きさはインスタンス依存であることを 114 問で示した。(2) 難しさを予測する、ソルバによらない量（穴のない内側の層の厳密な数）を見つけた。式の大きさはほとんど予測しない。(3) Ganak の射影計数で Heesch の層の数を厳密に数えた（列挙では 5 万で止まる問題を 1 分で）。
