@@ -2,3 +2,4 @@ ortools>=9.15
 numpy
 scipy
 matplotlib
+pyganak>=2.11  # T-0053 exact projected counts (optional)

@@ -6,6 +6,7 @@ Every polyhex with Hc >= 3 at n = 9, 10, 13, 14 (Kaplan 2022 table 3; recomputed
 The encoding is py/cnf.py with pairwise hole clauses (bench_final.export_hard). Instances are deterministic: the
 manifest records vars, clauses and the SHA-256 of the DIMACS text, so a regenerated file can be checked byte for byte.
 usage: HEESCH_GRID=hex bench_pack.py manifest OUTDIR   -> OUTDIR/<name>.cnf.xz + results/bench/heesch_family.json
+       HEESCH_GRID=hex bench_pack.py manifest -          -> manifest only (no files; regenerate one with `write NAME OUTDIR`)
 """
 import hashlib
 import json
@@ -39,7 +40,8 @@ def dimacs(nv, cls):
 def main(outdir):
     import cnf
     from poly import dec
-    os.makedirs(outdir, exist_ok=True)
+    if outdir != "-":
+        os.makedirs(outdir, exist_ok=True)
     man_p = os.path.join(ROOT, "results/bench/heesch_family.json")
     man = json.load(open(man_p)) if os.path.exists(man_p) else []
     have = {m["name"] for m in man}
@@ -51,15 +53,36 @@ def main(outdir):
             C = cnf.CnfCorona(dec(s))
             cls, pool = C.build(k, "hc", pair_holes=True)
             h = hashlib.sha256()
-            with lzma.open(os.path.join(outdir, name + ".cnf.xz"), "wt", preset=6) as f:
+            if outdir == "-":
                 for line in dimacs(pool.top, cls):
-                    f.write(line); h.update(line.encode())
+                    h.update(line.encode())
+            else:
+                with lzma.open(os.path.join(outdir, name + ".cnf.xz"), "wt", preset=6) as f:
+                    for line in dimacs(pool.top, cls):
+                        f.write(line); h.update(line.encode())
             man.append({"name": name, "n": n, "shape": s, "hc": hc, "k": k, "expected": ans, "vars": pool.top,
                         "clauses": len(cls), "sha256": h.hexdigest()})
             json.dump(man, open(man_p, "w"), indent=0)
             print(name, pool.top, len(cls), flush=True)
 
 
+def write(name, outdir):
+    import cnf
+    from poly import dec
+    m = next(x for x in json.load(open(os.path.join(ROOT, "results/bench/heesch_family.json"))) if x["name"] == name)
+    C = cnf.CnfCorona(dec(m["shape"]))
+    cls, pool = C.build(m["k"], "hc", pair_holes=True)
+    h = hashlib.sha256()
+    os.makedirs(outdir, exist_ok=True)
+    with lzma.open(os.path.join(outdir, name + ".cnf.xz"), "wt", preset=6) as f:
+        for line in dimacs(pool.top, cls):
+            f.write(line); h.update(line.encode())
+    assert h.hexdigest() == m["sha256"], "hash mismatch"
+    print(name, "ok")
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "manifest":
         main(sys.argv[2])
+    elif sys.argv[1] == "write":
+        write(sys.argv[2], sys.argv[3])
